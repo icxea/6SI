@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>منصة السادس العلمي | 6SI</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --card: #131a26;
+      --card-2: #192233;
+      --border: #253147;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #10b981;
+      --primary-hover: #059669;
+      --accent: #38bdf8;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: 'Tajawal', sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 80px; }
+    .container { max-width: 980px; margin: 0 auto; padding: 16px; }
+    header {
+      background: rgba(19, 26, 38, 0.9); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 50;
+    }
+    .header-inner {
+      max-width: 980px; margin: 0 auto; padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.2rem; color: var(--primary); }
+    .sync-badge { font-size: 0.8rem; padding: 4px 10px; border-radius: 999px; background: var(--card-2); border: 1px solid var(--border); color: var(--muted); }
+    .btn {
+      border: none; border-radius: 10px; padding: 10px 16px; font-weight: 700; font-size: 0.95rem;
+      cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-primary { background: var(--primary); color: #042f2e; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: rgba(239,68,68,0.15); color: #fca5a5; border: 1px solid rgba(239,68,68,0.3); }
+    .btn-sm { padding: 6px 10px; font-size: 0.85rem; }
+    input, select, textarea {
+      width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text);
+      padding: 11px 12px; border-radius: 10px; font-size: 0.95rem; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 16px;
+    }
+    .card h2, .card h3 { margin-top: 0; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .tabs {
+      display: flex; gap: 8px; overflow-x: auto; padding: 12px 0; scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      white-space: nowrap; background: var(--card); color: var(--muted); border: 1px solid var(--border);
+      padding: 9px 14px; border-radius: 12px; font-weight: 700; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); color: #042f2e; border-color: var(--primary); }
+    .section { display: none; }
+    .section.active { display: block; }
+    .list-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--card-2); border: 1px solid var(--border); padding: 11px 14px; border-radius: 12px; margin-bottom: 8px;
+    }
+    .list-item.done span { text-decoration: line-through; color: var(--muted); }
+    .progress-bar { height: 10px; background: var(--bg); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent)); transition: width 0.3s; }
+    .garden-stage {
+      text-align: center; padding: 22px; background: radial-gradient(circle at top, rgba(16,185,129,0.15), transparent 70%), var(--card-2);
+      border-radius: 16px; border: 1px solid var(--border);
+    }
+    .garden-emoji { font-size: 4.5rem; line-height: 1.2; margin: 8px 0; }
+    .timer-display { font-size: 3.2rem; font-weight: 800; text-align: center; letter-spacing: 2px; color: var(--accent); margin: 14px 0; }
+    .auth-box { max-width: 420px; margin: 45px auto; }
+    .msg { padding: 10px 12px; border-radius: 10px; font-size: 0.9rem; margin-top: 10px; display: none; }
+    .msg.err { display: block; background: rgba(239,68,68,0.15); color: #fca5a5; border: 1px solid rgba(239,68,68,0.3); }
+    .msg.ok { display: block; background: rgba(16,185,129,0.15); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.3); }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .pill { font-size: 0.8rem; padding: 3px 9px; border-radius: 999px; background: rgba(56,189,248,0.15); color: var(--accent); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">منصة السادس العلمي <span class="pill">6SI</span></div>
+    <div class="row" id="userBar" style="display:none;">
+      <span id="welcomeUser" style="font-weight:700; font-size:0.9rem;"></span>
+      <span id="syncStatus" class="sync-badge">متزامن</span>
+      <button class="btn btn-danger btn-sm" onclick="logout()">خروج</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div id="authSection" class="auth-box card">
+    <h2 style="text-align:center; margin-bottom:6px;">أهلاً بطالب السادس العلمي</h2>
+    <p style="text-align:center; color:var(--muted); margin-top:0; font-size:0.9rem;">سجّل بيوزرك الخاص لحفظ جدولك وأورادك وحديقتك بالسحابة</p>
+
+    <div style="display:flex; gap:8px; margin-bottom:14px;">
+      <button id="modeLoginBtn" class="btn btn-primary" style="flex:1;" onclick="setAuthMode('login')">تسجيل الدخول</button>
+      <button id="modeSignupBtn" class="btn btn-secondary" style="flex:1;" onclick="setAuthMode('signup')">حساب جديد</button>
+    </div>
+
+    <div id="displayNameWrap" style="display:none; margin-bottom:10px;">
+      <label style="font-size:0.85rem; color:var(--muted);">الاسم الظاهر</label>
+      <input id="authDisplayName" type="text" placeholder="اكتب اسمك هنا" />
+    </div>
+
+    <div style="margin-bottom:10px;">
+      <label style="font-size:0.85rem; color:var(--muted);">اليوزر (حروف إنكليزية وأرقام فقط، 3 أحرف فأكثر)</label>
+      <input id="authUsername" type="text" placeholder="مثال: tabark_6si" autocapitalize="none" />
+    </div>
+
+    <div style="margin-bottom:14px;">
+      <label style="font-size:0.85rem; color:var(--muted);">كلمة المرور (6 أحرف أو أرقام على الأقل)</label>
+      <input id="authPassword" type="password" placeholder="••••••••" />
+    </div>
+
+    <button id="authSubmitBtn" class="btn btn-primary" style="width:100%;" onclick="handleAuth()">دخول للمنصة</button>
+    <div id="authMsg" class="msg"></div>
+  </div>
+
+  <div id="appSection" style="display:none;">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('wirdGarden', this)">الورد والحديقة</button>
+      <button class="tab-btn" onclick="switchTab('schedule', this)">الجدول الدراسي</button>
+      <button class="tab-btn" onclick="switchTab('materials', this)">تتبع المواد</button>
+      <button class="tab-btn" onclick="switchTab('timerFinance', this)">المؤقت والمالية</button>
+      <button class="tab-btn" onclick="switchTab('challengesNotes', this)">التحديات والملاحظات</button>
+    </div>
+
+    <div id="tab-wirdGarden" class="section active">
+      <div class="grid-2">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h3>قائمة الورد اليومي</h3>
+            <button class="btn btn-secondary btn-sm" onclick="resetDailyWird()">تصفير اليوم</button>
+          </div>
+          <p style="color:var(--muted); font-size:0.88rem; margin-top:0;">كل ورد تكمله يسقي حديقتك بـ +10 نقاط نمو</p>
+          <div class="row" style="margin-bottom:12px;">
+            <input id="newWirdInput" type="text" placeholder="أضف ورداً جديداً (مثال: قراءة صفحتين قرآن)" />
+            <button class="btn btn-primary" onclick="addWird()">إضافة</button>
+          </div>
+          <div id="wirdList"></div>
+        </div>
+
+        <div class="card">
+          <h3>حديقة الدراسة</h3>
+          <div class="garden-stage">
+            <div id="gardenStageTitle" style="font-weight:800; color:var(--primary); font-size:1.1rem;">بذرة الأمل</div>
+            <div id="gardenEmoji" class="garden-emoji">🌱</div>
+            <div style="margin:8px 0; font-size:0.95rem;">نقاط النمو: <strong id="gardenPoints">0</strong></div>
+            <div class="progress-bar" style="margin:10px 0;">
+              <div id="gardenProgress" class="progress-fill" style="width:0%;"></div>
+            </div>
+            <div id="gardenNextHint" style="font-size:0.85rem; color:var(--muted);">اجمع 50 نقطة لتنمو إلى برعم</div>
+            <div style="margin-top:14px; display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm" onclick="waterGarden(15)">سقاية بعد جلسة دراسة (+15)</button>
+              <button class="btn btn-secondary btn-sm" onclick="harvestTree()">حصاد شجرة مكتملة (عند 200 نقطة)</button>
+            </div>
+          </div>
+          <div style="margin-top:14px;">
+            <strong style="font-size:0.9rem;">أشجارك المزروعة سابقاً:</strong>
+            <div id="harvestedList" style="margin-top:8px; font-size:1.4rem; min-height:32px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-schedule" class="section">
+      <div class="card">
+        <h3>جدول المهام والحصص الدراسية</h3>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <select id="schedDay">
+            <option value="السبت">السبت</option>
+            <option value="الأحد">الأحد</option>
+            <option value="الإثنين">الإثنين</option>
+            <option value="الثلاثاء">الثلاثاء</option>
+            <option value="الأربعاء">الأربعاء</option>
+            <option value="الخميس">الخميس</option>
+            <option value="الجمعة">الجمعة</option>
+          </select>
+          <select id="schedSubject">
+            <option value="الفيزياء">الفيزياء</option>
+            <option value="الكيمياء">الكيمياء</option>
+            <option value="الرياضيات">الرياضيات</option>
+            <option value="الأحياء">الأحياء</option>
+            <option value="اللغة العربية">اللغة العربية</option>
+            <option value="اللغة الإنكليزية">اللغة الإنكليزية</option>
+            <option value="التربية الإسلامية">التربية الإسلامية</option>
+          </select>
+        </div>
+        <div class="row" style="margin-bottom:14px;">
+          <input id="schedTask" type="text" placeholder="الموضوع أو الوقت (مثال: الفصل الأول من 3 إلى 6)" />
+          <button class="btn btn-primary" onclick="addScheduleItem()">إضافة</button>
+        </div>
+        <div id="scheduleList"></div>
+      </div>
+    </div>
+
+    <div id="tab-materials" class="section">
+      <div class="card">
+        <h3>تتبع تقدم مواد السادس العلمي</h3>
+        <div id="materialsContainer"></div>
+      </div>
+    </div>
+
+    <div id="tab-timerFinance" class="section">
+      <div class="grid-2">
+        <div class="card">
+          <h3>مؤقت الدراسة</h3>
+          <div class="row" style="justify-content:center; margin-bottom:8px;">
+            <button class="btn btn-secondary btn-sm" onclick="setTimerMinutes(25)">25 د</button>
+            <button class="btn btn-secondary btn-sm" onclick="setTimerMinutes(50)">50 د</button>
+            <button class="btn btn-secondary btn-sm" onclick="setTimerMinutes(90)">90 د</button>
+            <button class="btn btn-secondary btn-sm" onclick="setTimerMinutes(180)">3 ساعات</button>
+          </div>
+          <div id="timerDisplay" class="timer-display">50:00</div>
+          <div class="row" style="justify-content:center;">
+            <button id="timerToggleBtn" class="btn btn-primary" onclick="toggleTimer()">ابدأ الجلسة</button>
+            <button class="btn btn-secondary" onclick="resetTimer()">إعادة ضبط</button>
+          </div>
+          <p style="text-align:center; color:var(--muted); font-size:0.85rem; margin-top:12px;">
+            مجموع جلساتك المكتملة: <strong id="completedSessions">0</strong> جلسة
+          </p>
+        </div>
+
+        <div class="card">
+          <h3>سجل مصروفات الطالب</h3>
+          <div class="row" style="margin-bottom:10px;">
+            <input id="expTitle" type="text" placeholder="الغرض (مثال: ملزمة فيزياء)" />
+            <input id="expAmount" type="number" placeholder="المبلغ (د.ع)" style="max-width:130px;" />
+            <button class="btn btn-primary" onclick="addExpense()">إضافة</button>
+          </div>
+          <div style="margin-bottom:10px; font-size:0.9rem; color:var(--accent);">
+            المجموع الكلي: <strong id="expTotal">0</strong> د.ع
+          </div>
+          <div id="expenseList"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-challengesNotes" class="section">
+      <div class="grid-2">
+        <div class="card">
+          <h3>تحديات الإنجاز</h3>
+          <div class="row" style="margin-bottom:12px;">
+            <input id="newChallengeInput" type="text" placeholder="أضف تحدياً (مثال: حل 20 سؤال وزاري)" />
+            <button class="btn btn-primary" onclick="addChallenge()">إضافة</button>
+          </div>
+          <div id="challengesList"></div>
+        </div>
+
+        <div class="card">
+          <h3>مفكرة وخطة اليوم</h3>
+          <textarea id="assistantNotes" rows="8" placeholder="اكتب ملاحظاتك، أهدافك قبل نص السنة، أو ملخصاتك السريعة هنا..." oninput="queueSave()"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SUPABASE_URL = "https://zzuwcclbebrsjfvpcwaz.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_dM3zE5crlaB5AIsm1r4KlQ_E_BV0zVL";
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  let currentUser = null;
+  let authMode = 'login';
+  let saveTimeout = null;
+
+  const DEFAULT_SUBJECTS = [
+    { name: "التربية الإسلامية", done: 0, total: 5 },
+    { name: "اللغة العربية", done: 0, total: 10 },
+    { name: "اللغة الإنكليزية", done: 0, total: 8 },
+    { name: "الرياضيات", done: 0, total: 6 },
+    { name: "الفيزياء", done: 0, total: 10 },
+    { name: "الكيمياء", done: 0, total: 8 },
+    { name: "الأحياء", done: 0, total: 5 }
+  ];
+
+  const DEFAULT_WIRD = [
+    { text: "أذكار الصباح والمساء", done: false },
+    { text: "ورد القرآن الكريم اليومي", done: false },
+    { text: "الاستغفار والصلاة على النبي ﷺ (100 مرة)", done: false },
+    { text: "دعاء التوفيق وتيسير الحفظ والفهم", done: false }
+  ];
+
+  let appState = {
+    schedule: [],
+    materials: JSON.parse(JSON.stringify(DEFAULT_SUBJECTS)),
+    assistant: { notes: "" },
+    timerFinance: { sessions: 0, expenses: [] },
+    challenges: {
+      items: [{ text: "ختم فصل كامل مع الوزاريات", done: false }],
+      wird: JSON.parse(JSON.stringify(DEFAULT_WIRD)),
+      garden: { points: 0, harvested: [] }
+    }
+  };
+
+  function setAuthMode(mode) {
+    authMode = mode;
+    document.getElementById('displayNameWrap').style.display = mode === 'signup' ? 'block' : 'none';
+    document.getElementById('modeLoginBtn').className = mode === 'login' ? 'btn btn-primary' : 'btn btn-secondary';
+    document.getElementById('modeSignupBtn').className = mode === 'signup' ? 'btn btn-primary' : 'btn btn-secondary';
+    document.getElementById('authSubmitBtn').textContent = mode === 'login' ? 'دخول للمنصة' : 'إنشاء الحساب والدخول';
+    showMsg('', '');
+  }
+
+  function showMsg(text, type) {
+    const el = document.getElementById('authMsg');
+    if (!text) { el.className = 'msg'; el.textContent = ''; return; }
+    el.className = 'msg ' + type;
+    el.textContent = text;
+  }
+
+  function cleanUsername(raw) {
+    return raw.trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
+  }
+
+  async function handleAuth() {
+    const rawUser = document.getElementById('authUsername').value;
+    const username = cleanUsername(rawUser);
+    const password = document.getElementById('authPassword').value;
+    const displayName = document.getElementById('authDisplayName').value.trim() || username;
+
+    if (username.length < 3) return showMsg('اليوزر يجب أن يكون 3 أحرف إنكليزية أو أرقام على الأقل.', 'err');
+    if (password.length < 6) return showMsg('كلمة المرور يجب أن تكون 6 أحرف أو أرقام على الأقل.', 'err');
+
+    const email = `${username}@6si-iraq.app`;
+    showMsg('جاري التحقق...', 'ok');
+
+    if (authMode === 'signup') {
+      const { data: existing } = await sb.from('profiles').select('id').ilike('username', username).maybeSingle();
+      if (existing) return showMsg('هذا اليوزر مستخدم مسبقاً، اختر يوزر آخر.', 'err');
+
+      const { data, error } = await sb.auth.signUp({ email, password });
+      if (error) return showMsg('خطأ بإنشاء الحساب: ' + error.message, 'err');
+      if (!data.user) return showMsg('تأكد من إيقاف Confirm Email في إعدادات Supabase Authentication.', 'err');
+
+      await sb.from('profiles').insert({ id: data.user.id, username, display_name: displayName });
+      await sb.from('student_data').insert({
+        user_id: data.user.id,
+        schedule_json: appState.schedule,
+        materials_json: appState.materials,
+        assistant_json: appState.assistant,
+        timer_finance_json: appState.timerFinance,
+        challenges_json: appState.challenges
+      });
+      await initSession(data.user);
+    } else {
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return showMsg('اليوزر أو كلمة المرور غير صحيحة.', 'err');
+      await initSession(data.user);
+    }
+  }
+
+  async function initSession(user) {
+    currentUser = user;
+    document.getElementById('authSection').style.display = 'none';
+    document.getElementById('appSection').style.display = 'block';
+    document.getElementById('userBar').style.display = 'flex';
+
+    const { data: profile } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
+    document.getElementById('welcomeUser').textContent = `أهلاً ${profile?.display_name || 'طالبنا'}`;
+
+    const { data: sData } = await sb.from('student_data').select('*').eq('user_id', user.id).maybeSingle();
+    if (sData) {
+      if (Array.isArray(sData.schedule_json)) appState.schedule = sData.schedule_json;
+      if (Array.isArray(sData.materials_json) && sData.materials_json.length) appState.materials = sData.materials_json;
+      if (sData.assistant_json) appState.assistant = { notes: sData.assistant_json.notes || "" };
+      if (sData.timer_finance_json) {
+        appState.timerFinance = {
+          sessions: sData.timer_finance_json.sessions || 0,
+          expenses: sData.timer_finance_json.expenses || []
+        };
+      }
+      if (sData.challenges_json) {
+        appState.challenges = {
+          items: sData.challenges_json.items || [],
+          wird: sData.challenges_json.wird || JSON.parse(JSON.stringify(DEFAULT_WIRD)),
+          garden: sData.challenges_json.garden || { points: 0, harvested: [] }
+        };
+      }
+    }
+    renderAll();
+  }
+
+  function queueSave() {
+    appState.assistant.notes = document.getElementById('assistantNotes').value;
+    document.getElementById('syncStatus').textContent = 'جاري الحفظ...';
+    clearTimeout(saveTimeout);
+    saveTimeout = setTimeout(saveToCloud, 700);
+  }
+
+  async function saveToCloud() {
+    if (!currentUser) return;
+    const { error } = await sb.from('student_data').upsert({
+      user_id: currentUser.id,
+      schedule_json: appState.schedule,
+      materials_json: appState.materials,
+      assistant_json: appState.assistant,
+      timer_finance_json: appState.timerFinance,
+      challenges_json: appState.challenges,
+      updated_at: new Date().toISOString()
+    });
+    document.getElementById('syncStatus').textContent = error ? 'تعذر الحفظ' : 'متزامن';
+  }
+
+  async function logout() {
+    await sb.auth.signOut();
+    location.reload();
+  }
+
+  function switchTab(name, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function renderWirdAndGarden() {
+    const list = document.getElementById('wirdList');
+    list.innerHTML = appState.challenges.wird.map((w, i) => `
+      <div class="list-item ${w.done ? 'done' : ''}">
+        <label style="display:flex; align-items:center; gap:10px; cursor:pointer; flex:1;">
+          <input type="checkbox" ${w.done ? 'checked' : ''} onchange="toggleWird(${i})" style="width:18px; height:18px;" />
+          <span>${w.text}</span>
+        </label>
+        <button class="btn btn-danger btn-sm" onclick="deleteWird(${i})">حذف</button>
+      </div>
+    `).join('');
+
+    const pts = appState.challenges.garden.points || 0;
+    document.getElementById('gardenPoints').textContent = pts;
+    let stage = { title: "بذرة الأمل", emoji: "🌱", next: 50, nextLabel: "برعم" };
+    if (pts >= 200) stage = { title: "حديقة غنّاء مكتملة!", emoji: "🌳🌺", next: 200, nextLabel: "جاهزة للحصاد!" };
+    else if (pts >= 120) stage = { title: "شجرة مزهرة", emoji: "🌸", next: 200, nextLabel: "حديقة غنّاء" };
+    else if (pts >= 50) stage = { title: "شجيرة نامية", emoji: "🪴", next: 120, nextLabel: "شجرة مزهرة" };
+
+    document.getElementById('gardenStageTitle').textContent = stage.title;
+    document.getElementById('gardenEmoji').textContent = stage.emoji;
+    const pct = Math.min(100, Math.round((pts / 200) * 100));
+    document.getElementById('gardenProgress').style.width = pct + '%';
+    document.getElementById('gardenNextHint').textContent = pts >= 200
+      ? 'مبارك! يمكنك حصاد الشجرة وإضافتها لبستانك'
+      : `اجمع ${stage.next - pts} نقطة إضافية للوصول إلى ${stage.nextLabel}`;
+
+    const harvested = appState.challenges.garden.harvested || [];
+    document.getElementById('harvestedList').textContent = harvested.length ? harvested.join(' ') : 'لا توجد أشجار محصودة بعد';
+  }
+
+  function addWird() {
+    const inp = document.getElementById('newWirdInput');
+    if (!inp.value.trim()) return;
+    appState.challenges.wird.push({ text: inp.value.trim(), done: false });
+    inp.value = '';
+    renderWirdAndGarden();
+    queueSave();
+  }
+
+  function toggleWird(idx) {
+    const item = appState.challenges.wird[idx];
+    item.done = !item.done;
+    if (item.done) waterGarden(10, true);
+    renderWirdAndGarden();
+    queueSave();
+  }
+
+  function deleteWird(idx) {
+    appState.challenges.wird.splice(idx, 1);
+    renderWirdAndGarden();
+    queueSave();
+  }
+
+  function resetDailyWird() {
+    appState.challenges.wird.forEach(w => w.done = false);
+    renderWirdAndGarden();
+    queueSave();
+  }
+
+  function waterGarden(pts, silent) {
+    appState.challenges.garden.points = (appState.challenges.garden.points || 0) + pts;
+    if (!silent) {
+      renderWirdAndGarden();
+      queueSave();
+    }
+  }
+
+  function harvestTree() {
+    if ((appState.challenges.garden.points || 0) < 200) {
+      alert('تحتاج 200 نقطة نمو لحصاد شجرة كاملة');
+      return;
+    }
+    const trees = ['🌳', '🌴', '🌸', '🌺', '🌻'];
+    const picked = trees[Math.floor(Math.random() * trees.length)];
+    appState.challenges.garden.harvested.push(picked);
+    appState.challenges.garden.points -= 200;
+    renderWirdAndGarden();
+    queueSave();
+  }
+
+  function renderSchedule() {
+    const el = document.getElementById('scheduleList');
+    if (!appState.schedule.length) {
+      el.innerHTML = '<p style="color:var(--muted);">لا توجد مهام مضافة بالجدول حالياً.</p>';
+      return;
+    }
+    el.innerHTML = appState.schedule.map((item, i) => `
+      <div class="list-item ${item.done ? 'done' : ''}">
+        <label style="display:flex; align-items:center; gap:10px; cursor:pointer; flex:1;">
+          <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleSched(${i})" style="width:18px; height:18px;" />
+          <span><strong style="color:var(--accent);">[${item.day} - ${item.subject}]</strong> ${item.task}</span>
+        </label>
+        <button class="btn btn-danger btn-sm" onclick="deleteSched(${i})">حذف</button>
+      </div>
+    `).join('');
+  }
+
+  function addScheduleItem() {
+    const day = document.getElementById('schedDay').value;
+    const subject = document.getElementById('schedSubject').value;
+    const task = document.getElementById('schedTask').value.trim();
+    if (!task) return;
+    appState.schedule.push({ day, subject, task, done: false });
+    document.getElementById('schedTask').value = '';
+    renderSchedule();
+    queueSave();
+  }
+
+  function toggleSched(i) {
+    appState.schedule[i].done = !appState.schedule[i].done;
+    if (appState.schedule[i].done) { waterGarden(10, true); renderWirdAndGarden(); }
+    renderSchedule();
+    queueSave();
+  }
+
+  function deleteSched(i) {
+    appState.schedule.splice(i, 1);
+    renderSchedule();
+    queueSave();
+  }
+
+  function renderMaterials() {
+    const el = document.getElementById('materialsContainer');
+    el.innerHTML = appState.materials.map((m, i) => {
+      const pct = Math.min(100, Math.round((m.done / Math.max(1, m.total)) * 100));
+      return `
+        <div class="list-item" style="flex-direction:column; align-items:stretch;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>${m.name} (${m.done} / ${m.total} فصول) — ${pct}%</strong>
+            <div class="row">
+              <button class="btn btn-secondary btn-sm" onclick="changeChap(${i}, -1)">-</button>
+              <button class="btn btn-primary btn-sm" onclick="changeChap(${i}, 1)">+ فصل</button>
+            </div>
+          </div>
+          <div class="progress-bar" style="margin-top:8px;">
+            <div class="progress-fill" style="width:${pct}%;"></div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function changeChap(i, delta) {
+    const m = appState.materials[i];
+    m.done = Math.max(0, Math.min(m.total, m.done + delta));
+    renderMaterials();
+    queueSave();
+  }
+
+  let timerSeconds = 50 * 60;
+  let timerInterval = null;
+
+  function updateTimerUI() {
+    const mins = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+    const secs = String(timerSeconds % 60).padStart(2, '0');
+    document.getElementById('timerDisplay').textContent = `${mins}:${secs}`;
+    document.getElementById('completedSessions').textContent = appState.timerFinance.sessions || 0;
+  }
+
+  function setTimerMinutes(m) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    document.getElementById('timerToggleBtn').textContent = 'ابدأ الجلسة';
+    timerSeconds = m * 60;
+    updateTimerUI();
+  }
+
+  function toggleTimer() {
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      document.getElementById('timerToggleBtn').textContent = 'استئناف';
+      return;
+    }
+    document.getElementById('timerToggleBtn').textContent = 'إيقاف مؤقت';
+    timerInterval = setInterval(() => {
+      if (timerSeconds > 0) {
+        timerSeconds--;
+        updateTimerUI();
+      } else {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        document.getElementById('timerToggleBtn').textContent = 'ابدأ الجلسة';
+        appState.timerFinance.sessions = (appState.timerFinance.sessions || 0) + 1;
+        waterGarden(25, true);
+        renderWirdAndGarden();
+        updateTimerUI();
+        queueSave();
+        alert('عاشت إيدج! أكملتِ جلسة الدراسة وحصلتِ على +25 نقطة نمو لحديقتج');
+      }
+    }, 1000);
+  }
+
+  function resetTimer() {
+    setTimerMinutes(50);
+  }
+
+  function renderExpenses() {
+    const list = appState.timerFinance.expenses || [];
+    const total = list.reduce((acc, x) => acc + Number(x.amount || 0), 0);
+    document.getElementById('expTotal').textContent = total.toLocaleString();
+    document.getElementById('expenseList').innerHTML = list.map((x, i) => `
+      <div class="list-item">
+        <span>${x.title} — <strong>${Number(x.amount).toLocaleString()} د.ع</strong></span>
+        <button class="btn btn-danger btn-sm" onclick="deleteExpense(${i})">حذف</button>
+      </div>
+    `).join('');
+  }
+
+  function addExpense() {
+    const title = document.getElementById('expTitle').value.trim();
+    const amount = Number(document.getElementById('expAmount').value);
+    if (!title || !amount) return;
+    appState.timerFinance.expenses.push({ title, amount });
+    document.getElementById('expTitle').value = '';
+    document.getElementById('expAmount').value = '';
+    renderExpenses();
+    queueSave();
+  }
+
+  function deleteExpense(i) {
+    appState.timerFinance.expenses.splice(i, 1);
+    renderExpenses();
+    queueSave();
+  }
+
+  function renderChallenges() {
+    const list = appState.challenges.items || [];
+    document.getElementById('challengesList').innerHTML = list.map((c, i) => `
+      <div class="list-item ${c.done ? 'done' : ''}">
+        <label style="display:flex; align-items:center; gap:10px; cursor:pointer; flex:1;">
+          <input type="checkbox" ${c.done ? 'checked' : ''} onchange="toggleChallenge(${i})" style="width:18px; height:18px;" />
+          <span>${c.text}</span>
+        </label>
+        <button class="btn btn-danger btn-sm" onclick="deleteChallenge(${i})">حذف</button>
+      </div>
+    `).join('');
+  }
+
+  function addChallenge() {
+    const inp = document.getElementById('newChallengeInput');
+    if (!inp.value.trim()) return;
+    appState.challenges.items.push({ text: inp.value.trim(), done: false });
+    inp.value = '';
+    renderChallenges();
+    queueSave();
+  }
+
+  function toggleChallenge(i) {
+    appState.challenges.items[i].done = !appState.challenges.items[i].done;
+    if (appState.challenges.items[i].done) { waterGarden(15, true); renderWirdAndGarden(); }
+    renderChallenges();
+    queueSave();
+  }
+
+  function deleteChallenge(i) {
+    appState.challenges.items.splice(i, 1);
+    renderChallenges();
+    queueSave();
+  }
+
+  function renderAll() {
+    renderWirdAndGarden();
+    renderSchedule();
+    renderMaterials();
+    updateTimerUI();
+    renderExpenses();
+    renderChallenges();
+    document.getElementById('assistantNotes').value = appState.assistant.notes || '';
+  }
+
+  (async () => {
+    const { data } = await sb.auth.getSession();
+    if (data?.session?.user) {
+      await initSession(data.session.user);
+    }
+  })();
+</script>
+</body>
+</html>
